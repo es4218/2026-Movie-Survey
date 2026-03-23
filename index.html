@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>2026 Movies You Want to Watch</title>
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <style>
+:root {
+  color-scheme: light;
+  --bg: #f7f4ed;
+  --card: #ffffff;
+  --text: #18181b;
+  --muted: #666b75;
+  --line: #cfd2d8;
+  --primary: #2f7d62;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.app {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 16px 14px 36px;
+}
+
+.hero h1 {
+  font-size: clamp(1.4rem, 4.5vw, 2rem);
+  line-height: 1.2;
+  margin: 8px 0 8px;
+}
+
+.hero p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.meta {
+  margin: 16px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.ghost {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 8px 12px;
+  font-size: 0.9rem;
+}
+
+.month-card {
+  margin-bottom: 18px;
+}
+
+.month-header {
+  display: flex;
+  align-items: center;
+  padding: 8px 4px 10px;
+  font-size: 1rem;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 0;
+  list-style: none;
+  cursor: pointer;
+}
+
+.month-header::-webkit-details-marker {
+  display: none;
+}
+
+.month-body {
+  padding-top: 12px;
+}
+
+.month-name {
+  font-size: 2rem;
+  letter-spacing: -0.02em;
+}
+
+.month-count {
+  margin-left: auto;
+  margin-right: 10px;
+  font-size: 0.72rem;
+  color: #8f96a3;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.month-chevron {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 1rem;
+  color: #3a3f47;
+  transition: transform 0.2s ease;
+}
+
+details.month-group[open] .month-chevron {
+  transform: rotate(180deg);
+}
+
+.movie-item {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+  margin-bottom: 10px;
+  overflow: hidden;
+  padding: 0 14px 12px;
+}
+
+.movie-item.is-selected {
+  border-color: #8dc2aa;
+  background: #f5fbf8;
+}
+
+.movie-header {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0 12px;
+}
+
+.movie-title {
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.movie-main {
+  flex: 1;
+}
+
+.movie-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.movie-date {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.movie-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag {
+  font-size: 0.8rem;
+  border-radius: 999px;
+  padding: 2px 10px;
+  line-height: 1.5;
+}
+
+.tag-genre {
+  background: #f1eeea;
+  color: #5b5853;
+}
+
+.tag-imax {
+  background: #e7f5ee;
+  color: #2f7d62;
+  border: 1px solid #b8decd;
+  font-weight: 600;
+}
+
+.movie-content {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  gap: 10px;
+  padding-bottom: 0;
+}
+
+.movie-content img {
+  width: 90px;
+  height: 132px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: #eceef3;
+}
+
+.movie-details p {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.movie-details a {
+  text-decoration: none;
+  color: var(--primary);
+}
+
+.submit-card {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  margin-top: 16px;
+}
+
+label {
+  display: block;
+  margin: 8px 0 6px;
+  font-size: 0.9rem;
+}
+
+input,
+textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  font: inherit;
+}
+
+input[type="checkbox"] {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 2px solid #d9dce2;
+  appearance: none;
+  display: inline-block;
+  background: white;
+  margin: 0;
+}
+
+input[type="checkbox"]:checked {
+  background: var(--primary);
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 6px white;
+}
+
+#submitBtn {
+  margin-top: 12px;
+  width: 100%;
+  border: 0;
+  border-radius: 10px;
+  padding: 12px;
+  font-weight: 600;
+  color: white;
+  background: var(--primary);
+}
+
+#status {
+  margin: 10px 0 0;
+  min-height: 1.2em;
+  color: var(--muted);
+}
+
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <header class="hero">
+        <h1>🍿 2026 Movies You Want to Watch 🍿</h1>
+        <p>Tap a movie to check it off. Hit the arrow to see the synopsis and cast. When you're done, scroll down and send your list!</p>
+      </header>
+
+      <section class="meta">
+        <div id="selectedCount">Selected: 0</div>
+        <button id="expandAllBtn" type="button" class="ghost">Expand all</button>
+      </section>
+
+      <form id="movieForm">
+        <div id="movieContainer" class="movie-container"></div>
+        <section class="submit-card">
+          <button id="submitBtn" type="submit">Send my list</button>
+          <p id="status" role="status" aria-live="polite"></p>
+        </section>
+      </form>
+    </main>
+
+    <script>
+      window.APP_CONFIG = {"EMAILJS_PUBLIC_KEY": "kJD3R4yMCPldwYbUQ", "EMAILJS_SERVICE_ID": "service_8ivr5jf", "EMAILJS_TEMPLATE_ID": "template_xm8we18", "TO_EMAIL": "eugene.1126.son@gmail.com"};
+      window.MOVIE_DATA = {"source": "https://www.firstshowing.net/schedule2026/", "generatedAt": "2026-03-23T18:34:31.221380+00:00", "months": {"January": [{"title": "The Plague", "date": "January 2 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/theplague25rls5.jpg", "infoUrl": "https://www.firstshowing.net/2025/must-see-trailer-for-the-plague-with-everett-blunck-joel-edgerton/", "releaseNotes": "Expands", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "A socially awkward tween endures the ruthless hierarchy at a water polo camp, his anxiety spiraling into psychological turmoil over the summer.", "actors": ["Joel Edgerton", "Everett Blunck", "Kayo Martin"], "trailerUrl": "https://www.youtube.com/watch?v=te0yG0QZetY", "genres": ["Drama", "Thriller"]}, {"title": "Is This Thing On?", "date": "January 8 (Thursday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/isthisthingon25v4.jpg?quality=98", "infoUrl": "https://www.firstshowing.net/2025/full-trailer-for-cooper-arnetts-is-this-thing-on-divorce-comedy/", "releaseNotes": "Expands", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "As their marriage unravels, Alex faces middle age and divorce, seeking new purpose in the New York comedy scene. Meanwhile, his wife Tess confronts sacrifices made for their family, forcing them to navigate co-parenting and identi...", "actors": ["Will Arnett", "Laura Dern", "Andra Day"], "trailerUrl": "https://www.youtube.com/watch?v=x4jx0Xgc_Pc", "genres": ["Comedy", "Drama"]}, {"title": "All That's Left of You", "date": "January 9 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/allthatsleftofyouv1.jpg", "infoUrl": "https://www.firstshowing.net/2025/trailer-2-for-cherien-dabis-all-thats-left-of-you-palestine-movie/", "releaseNotes": "Expands", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "Palestinian family's life across generations, starting from grandfather's displacement, leading to teen confronting Israeli soldiers at West Bank protest, told from mother's perspective.", "actors": ["Cherien Dabis", "Adam Bakri", "Maria Zreik"], "trailerUrl": "https://www.youtube.com/watch?v=ZIHl6gE8LQ0"}, {"title": "The Chronology of Water", "date": "January 9 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/chronologyofwaterv1.jpg", "infoUrl": "https://www.firstshowing.net/2025/imogen-poots-stars-in-stewarts-the-chronology-of-water-full-trailer/", "releaseNotes": "Expands", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "A scholarship swimmer reconciles her turbulent upbringing and resurfacing trauma by finding solace in the art of literature.", "actors": ["Imogen Poots", "Tom Sturridge", "Thora Birch"], "trailerUrl": "https://www.youtube.com/watch?v=yCBwuJ0pKMA", "genres": ["Biography", "Drama", "Romance"]}, {"title": "Greenland 2: Migration", "date": "January 9 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/Greenland2m26v3.jpg", "infoUrl": "https://www.firstshowing.net/2026/one-final-trailer-for-greenland-2-migration-feat-butler-baccarin/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "The surviving Garrity family must leave the safety of the Greenland bunker and embark on a perilous journey across the decimated frozen wasteland of Europe to find a new home.", "actors": ["Gerard Butler", "Morena Baccarin", "Roman Griffin Davis"], "trailerUrl": "https://www.youtube.com/watch?v=hiD3zk0ZRFg", "genres": ["Action", "Adventure", "Sci-Fi"]}, {"title": "Primate", "date": "January 9 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/primate26redv3.jpg", "infoUrl": "https://www.firstshowing.net/2025/intense-first-trailer-for-primate-pet-chimp-gone-mad-horror-movie/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "A group of friends' tropical vacation turns into a terrifying, primal tale of horror and survival.", "actors": ["Johnny Sequoyah", "Jess Alexander", "Troy Kotsur"], "trailerUrl": "https://www.youtube.com/watch?v=wo87F-va410", "genres": ["Horror"]}, {"title": "28 Years Later: The Bone Temple", "date": "January 16 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/28YearsBoneTemple2.jpg", "infoUrl": "https://www.firstshowing.net/2025/stellar-first-trailer-for-nia-dacostas-28-years-later-the-bone-temple/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "As Spike is inducted into Jimmy Crystal's gang on the mainland, Dr. Kelson makes a discovery that could alter the world.", "actors": ["Jack O'Connell", "Alfie Williams", "Connor Newall"], "genres": ["Horror", "Sci-Fi", "Thriller"], "mainstreamScore": 78, "trailerUrl": "https://www.youtube.com/watch?v=EOwTdTZA8D8"}, {"title": "Charlie the Wonderdog", "date": "January 16 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/charliewonderdogv2.jpg", "infoUrl": "https://www.firstshowing.net/2025/owen-wilson-is-the-voice-of-charlie-the-wonderdog-animation-trailer/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "Charlie The Wonderdog follows timid 9-year-old Sasha as he teams up with his beloved family dog Charlie, who gets abducted by aliens and returns with superpowers, to thwart a plan by the neighbour's sinister cat Puddy to destroy h...", "actors": ["Sebastian Billingsley-Rodriguez", "Anthony Bolognese", "Mela Pietropaolo", "Owen Wilson's voice bringing laughs as this good boy doggie dog"], "trailerUrl": "https://www.youtube.com/watch?v=uUDfO0Q4sog", "genres": ["Animation", "Comedy", "Family"]}, {"title": "Dead Man's Wire", "date": "January 16 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/deadmanswire26v3.jpg", "infoUrl": "https://www.firstshowing.net/2025/first-look-teaser-for-dead-mans-wire-thriller-starring-bill-skarsgard/", "releaseNotes": "Expands", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "On February 8, 1977, Tony Kiritsis entered the office of Richard Hall, president of the Meridian Mortgage Company, and took him hostage with a sawed-off shotgun wired with a \"dead man's wire\" from the trigger to Tony's own neck.", "actors": ["Bill Skarsg\u00e5rd", "Dacre Montgomery", "Al Pacino"], "trailerUrl": "https://www.youtube.com/watch?v=_1PgbIWZ-9s", "genres": ["Biography", "Crime", "Drama"]}, {"title": "No Other Choice", "date": "January 16 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/Nootherchoice25v6.jpg?quality=98", "infoUrl": "https://www.firstshowing.net/2025/lee-byung-hun-in-park-chan-wooks-no-other-choice-official-us-trailer/", "releaseNotes": "Expands", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "After being fired, a man devises a unique plan to secure a new job: eliminate his competition.", "actors": ["Lee Byung-hun", "Son Ye-jin", "Woo Seung Kim"], "trailerUrl": "https://www.youtube.com/watch?v=SK_DEabMNVg", "genres": ["Comedy", "Crime", "Drama"]}, {"title": "Sundance Film Festival", "date": "January 22 (Thursday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/sundanceff26v3.jpg?quality=98", "infoUrl": "https://www.firstshowing.net/category/sundance26/", "releaseNotes": "until February 1", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "The 2026 Sundance Film Festival has wrapped up after another lively 10-day in-person event held up in the Utah mountains (its final year before moving to Colorado in 2027), along with an online counterpart for the second half. Now it's time to present our annual Best of the Fest list from the 2026 selection. I was able to catch a total of 54 films this year (my full list on Letterboxd), half of them at screenings in Park City & Salt Lake City, the other half online previews at home. Always watching. This was my iconic 20th year attending & covering Sundance - ever since 2007 I've been publishing my Best of the Fest faves. This fest is still as vitally important to indie cinema as ever \u2013 read my full editorial on the last 20 years. I'm always glad to be back up there, watching films all day, every day. I am presenting my final list of my 10 favorite films - a mix of documentaries and narrative features. All 10 are superb, and I encourage watching them on the big screen if possible. Viewing all these early at the festival with an audience is a special vibe. I also recorded a podcast talking about many of the Sundance films (good and bad). Below are the best of the best, the films that connected with me the most and have remained on my mind all the way beyond the end of the festival.", "actors": [], "trailerUrl": ""}, {"title": "Clika", "date": "January 23 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/Clika25Rlsv1.jpg", "infoUrl": "https://www.firstshowing.net/2025/official-trailer-for-clika-starring-jay-dee-as-aspiring-musician-chito/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "A small town musician pushes to carve out a place for himself in the new wave of Mexican-American music after a clip of him performing one of his songs goes viral.", "actors": ["Eric Roberts", "Peter Greene", "Alison Chace"], "trailerUrl": "https://www.youtube.com/watch?v=MonfrfdKzOc", "genres": ["Drama", "Music"]}, {"title": "H is for Hawk", "date": "January 23 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/HisforHawk26v2.jpg", "infoUrl": "https://www.firstshowing.net/2025/wonderful-trailer-for-h-is-for-hawk-bird-movie-featuring-claire-foy/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "After losing her beloved father, Helen finds herself saved by an unlikely friendship with a stubborn hawk named Mabel.", "actors": ["Claire Foy", "Brendan Gleeson", "Denise Gough"], "trailerUrl": "https://www.youtube.com/watch?v=73V6kQfGyt0", "genres": ["Drama"]}, {"title": "Return to Silent Hill", "date": "January 23 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/ReturnSilentHill26v6.jpg", "infoUrl": "https://www.firstshowing.net/2025/freaky-official-trailer-for-christophe-gans-return-to-silent-hill-horror/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "When a man receives a mysterious letter from his lost love, he is drawn to Silent Hill, a once familiar town now consumed by darkness.", "actors": ["Jeremy Irvine", "Hannah Emily Anderson", "Robert Strange"], "trailerUrl": "https://www.youtube.com/watch?v=gAED2LBIJMQ", "genres": ["Drama", "Horror", "Mystery"]}, {"title": "The Testament of Ann Lee", "date": "January 23 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/testamentannleev2.jpg", "infoUrl": "https://www.firstshowing.net/2026/marvelous-full-trailer-for-testament-of-ann-lee-with-amanda-seyfried/", "releaseNotes": "Expands", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "Ann Lee, the founding leader of the Shaker Movement, is proclaimed as the female Christ by her followers. This film depicts her establishment of a utopian society and the Shakers' worship through song and dance, based on real events.", "actors": ["Amanda Seyfried", "Lewis Pullman", "Thomasin McKenzie"], "trailerUrl": "https://www.youtube.com/watch?v=Rb0ZhiDD9J0", "genres": ["Biography", "Drama", "History"]}, {"title": "Arco", "date": "January 30 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/Arco25rlstsr5.jpg", "infoUrl": "https://www.firstshowing.net/2025/official-trailer-for-arco-a-stellar-animated-sci-fi-adventure-movie/", "releaseNotes": "Expands", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "In 2075, a girl witnesses a mysterious boy in a rainbow suit fall from the sky. He comes from an idyllic far future where time travel is possible. She shelters him and will do whatever it takes to help him return to his time.", "actors": ["Margot Ringard Oldra", "Oscar Tresanini", "Nathana\u00ebl Perrot"], "trailerUrl": "https://www.youtube.com/watch?v=e4RrOe8IbI8", "genres": ["Animation", "Adventure", "Fantasy"]}, {"title": "Iron Lung", "date": "January 30 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/ironlung26v1.jpg?quality=98", "infoUrl": "https://www.firstshowing.net/2025/final-trailers-for-iron-lung-post-apocalyptic-submarine-indie-thriller/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "In a post-apocalyptic future after \"The Quiet Rapture\" event, a convict explores a blood ocean on a desolate moon using a submarine called the \"Iron Lung\" to search for missing stars/planets.", "actors": ["Mark Fischbach", "Caroline Kaplan", "Troy Baker"], "trailerUrl": "https://www.youtube.com/watch?v=IaEtA56pd_w", "genres": ["Horror", "Sci-Fi"]}, {"title": "Send Help", "date": "January 30 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/sendhelp26rls2.jpg", "infoUrl": "https://www.firstshowing.net/2026/tickets-on-sale-trailer-for-raimis-send-help-with-rachel-mcadams/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "An employee and her insufferable boss become stranded on a deserted island, the only survivors of a plane crash. Here, they must overcome past grievances and work together to make it out alive.", "actors": ["Rachel McAdams", "Dylan O'Brien", "Edyll Ismail"], "trailerUrl": "https://www.youtube.com/watch?v=cOmnmFz_Uzs", "genres": ["Adventure", "Horror", "Thriller"]}, {"title": "Shelter", "date": "January 30 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/shelter26rls1.jpg", "infoUrl": "https://www.firstshowing.net/2025/jason-statham-fights-more-people-in-action-thriller-shelter-trailer/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "Michael Mason is a recluse on a remote Scottish island who rescues a girl from the sea, unleashing a perilous sequence of events that culminate in an attack on his home, compelling him to face his turbulent history.", "actors": ["Jason Statham", "Bodhi Rae Breathnach", "Michael Shaeffer"], "trailerUrl": "https://www.youtube.com/watch?v=vGh4JqMeCEc", "genres": ["Action", "Thriller"]}, {"title": "Worldbreaker", "date": "January 30 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/worldbreaker26v1.jpg?quality=98", "infoUrl": "https://www.firstshowing.net/2025/creature-feature-worldbreaker-trailer-with-luke-evans-milla-jovovich/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "A father hides his daughter on an island to keep her safe while he equips her for survival and the battles ahead.", "actors": ["Milla Jovovich", "Luke Evans", "Mila Harris"], "trailerUrl": "https://www.youtube.com/watch?v=HkTa_lrY-uc", "genres": ["Action", "Sci-Fi"]}], "February": [{"title": "Dracula", "date": "February 6 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/Dracula26rls3.jpg", "infoUrl": "https://www.firstshowing.net/2025/final-us-trailer-for-caleb-landry-jones-dracula-with-christoph-waltz/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "\"She's in danger... He's here.\" Dracula lives on! Vertical has revealed their own official US trailer for new Luc Besson-directed Dracula movie (which is dropping the original subtitle \"A Love Tale\" for this release), one of three new Dracula movies the past few years (with Radu Jude's Dracula & Robert Eggers' Nosferatu). This already opened in France in the summer earlier this year - we posted the trailer back then along with a making of featurette. While the original Bram Stoker story leaves on the doomed ship the Demeter, Besson's take will focus on the beginning of Dracula\u2019s life and his relationship with his wife. Caleb Landry Jones (who was also in Besson's DogMan) stars as Prince Vladimir. When his wife is killed, a 15th century prince renounces God and becomes a vampire living endlessly. Centuries later in 19th century London, Vlad sees a woman resembling his late wife & pursues her, sealing his fate. Also starring Zo\u00eb Bleu Sidel, Christoph Waltz, Matilda de Angelis, and Guillaume de Tonqu\u00e9dec. This looks like a bonkers action-adventure historical epic more than a dark, Gothic tale of a vampire - but I think that's the whole idea behind this one.", "actors": ["Christoph Waltz", "Matilda de Angelis", "Radu Jude's Dracula", "Robert Eggers' Nosferatu"], "trailerUrl": "https://www.youtube.com/watch?v=hverb7siYJ8", "genres": ["Horror"]}, {"title": "Solo Mio", "date": "February 6 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/solomio26v1.jpg", "infoUrl": "https://www.firstshowing.net/2025/kevin-james-goes-on-his-italy-honeymoon-alone-in-solo-mio-trailer/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "Left heartbroken in Rome after a wedding disaster, a stranded groom finds his ruined honeymoon transformed by a determined local and a few meddling travelers-proving that sometimes heartbreak is only the beginning.", "actors": ["Kevin James", "Nicole Grimaudo", "Kim Coates"], "trailerUrl": "https://www.youtube.com/watch?v=433MYSlERJo", "genres": ["Comedy", "Romance"]}, {"title": "The Strangers: Chapter 3", "date": "February 6 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/strangerschp326v4.jpg", "infoUrl": "https://www.firstshowing.net/2026/full-trailer-for-renny-harlins-the-strangers-chapter-3-horror-finale/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "In the series' most brutal chapter, Maya collides with the masked killers and finds the only way out of the nightmare...is in.", "actors": ["Hannah Galway", "Gabriel Basso", "Ema Horvath"], "trailerUrl": "https://www.youtube.com/watch?v=B2fZEIHamVs", "genres": ["Horror"]}, {"title": "Whistle", "date": "February 6 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/whistle26rls2.jpg", "infoUrl": "https://www.firstshowing.net/2026/freaky-official-trailer-for-whistle-horror-film-about-a-death-whistle/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "A train moves through a tunnel toward a station as time and space shift. Set to Steve Reich's \"Drumming (Part 1).\" Dedicated to Flo and Ken Jacobs.", "actors": ["Nick Frost"], "trailerUrl": "https://www.youtube.com/watch?v=-O5DgGQJeks", "genres": ["Short"]}, {"title": "Cold Storage", "date": "February 13 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/coldstorage25rls3.jpg", "infoUrl": "https://www.firstshowing.net/2025/joe-keery-liam-neeson-in-sci-fi-horror-cold-storage-official-trailer/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "When a highly dangerous fungus escapes from a secret laboratory, a former bioterrorism agent is called back into action. Alongside two young employees, he must confront an invisible and out-of-control threat.", "actors": ["Rob Collins", "Sosie Bacon", "Liam Neeson"], "trailerUrl": "https://www.youtube.com/watch?v=46vHhmOrHVg", "genres": ["Comedy", "Horror", "Sci-Fi"]}, {"title": "Crime 101", "date": "February 13 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/crime10126rls4.jpg", "infoUrl": "https://www.firstshowing.net/2026/action-packed-full-trailer-2-for-crime-101-los-angeles-heist-movie/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "An elusive thief, eyeing his final score, encounters a disillusioned insurance broker at her own crossroads. As their paths intertwine, a relentless detective trails them hoping to thwart the multi-million dollar heist they are pl...", "actors": ["Chris Hemsworth", "Mark Ruffalo", "Barry Keoghan"], "trailerUrl": "https://www.youtube.com/watch?v=KeEHsuZ4Ja4", "genres": ["Crime", "Drama", "Thriller"]}, {"title": "GOAT", "date": "February 13 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/Goat26Animv5.jpg?quality=98", "infoUrl": "https://www.firstshowing.net/2025/steph-currys-goat-animals-play-basketball-animated-movie-trailer/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "A small goat with big dreams gets a once-in-a-lifetime shot to join the pros and play roarball, a high-intensity, co-ed, full-contact sport dominated by the fastest, fiercest animals in the world.", "actors": ["Caleb McLaughlin", "Gabrielle Union", "Stephen Curry"], "trailerUrl": "https://www.youtube.com/watch?v=ggZA2oi8S5s", "genres": ["Animation", "Action", "Adventure"]}, {"title": "Good Luck, Have Fun, Don't Die", "date": "February 13 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/goodluckhavefun26v6.jpg", "infoUrl": "https://www.firstshowing.net/2026/future-sam-rockwell-in-good-luck-have-fun-dont-die-full-trailer/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "A \"Man From the Future\" arrives at a diner in Los Angeles where he must recruit the precise combination of disgruntled patrons to join him on a one-night quest to save the world from the terminal threat of a rogue artificial intel...", "actors": ["Sam Rockwell", "Juno Temple", "Haley Lu Richardson"], "trailerUrl": "https://www.youtube.com/watch?v=Nm4WbapDzDQ", "genres": ["Action", "Adventure", "Comedy"]}, {"title": "Scarlet", "date": "February 13 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/ScarletHosodav10.jpg", "infoUrl": "https://www.firstshowing.net/2025/more-exciting-trailers-for-mamoru-hosodas-scarlet-story-of-revenge/", "releaseNotes": "Expands", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "\"All I've ever thought about is avenging my father.\" Sony Pictures has revealed two more official trailers for the animated revenge action movie by Mamoru Hosoda (of the films The Girl Who Leapt Through Time, Summer Wars, Wolf Children, The Boy and the Beast, Mirai, Belle) titled Scarlet, arriving in theaters this December. It first premiered at the 2025 Venice Film Festival and will hit theaters exclusively worldwide. Hosoda's Scarlet follows the story of a brave princess who transcends time and space. Also known as Scarlet Without Limits or Endless Scarlet in Japan, is an isekai-adjacent tale about a princess named Scarlet, voiced by Mana Ashida (from Children of the Sea). After her father, the king, is murdered, she leaps across space & time to get revenge. But finds herself in the \"Land of the Dead\", where those who fail to fulfill quests for vengeance risk disappearing into nothingness. On her quest, she meets a modern-day Japanese man named Hijiri (voiced by Masaki Okada) who aids her on her perilous mission. This looks like another exciting adventure by Hosoda! Reviews state it's a \"beautiful take on Hamlet. Fresh new version of the classic story.\"", "actors": [], "trailerUrl": "https://www.youtube.com/watch?v=3mZbho4uM4Q", "genres": ["Action"]}, {"title": "\"Wuthering Heights\"", "date": "February 13 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/wutheringheights26v1.jpg", "infoUrl": "https://www.firstshowing.net/2025/full-trailer-for-wuthering-heights-with-margot-robbie-jacob-elordi/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "A passionate and tumultuous love story set against the backdrop of the Yorkshire moors, exploring the intense and destructive relationship between Heathcliff and Catherine Earnshaw.", "actors": ["Margot Robbie", "Jacob Elordi", "Hong Chau"], "trailerUrl": "https://www.youtube.com/watch?v=3fLCdIYShEQ", "genres": ["Drama", "Romance"]}, {"title": "How to Make a Killing", "date": "February 20 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/howtomakekilling26v6.jpg?quality=98", "infoUrl": "https://www.firstshowing.net/2026/glen-powell-hunts-down-his-family-in-how-to-make-a-killing-trailer-2/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "Disowned at birth by his obscenely wealthy family, blue-collar Becket Redfellow will stop at nothing to reclaim his inheritance, no matter how many relatives stand in his way.", "actors": ["Glen Powell", "Margaret Qualley", "Jessica Henwick"], "trailerUrl": "https://www.youtube.com/watch?v=B7RslMKZ2Yc", "genres": ["Comedy", "Drama", "Thriller"]}, {"title": "I Can Only Imagine 2", "date": "February 20 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/icanonlyimagine226v1.jpg", "infoUrl": "https://www.firstshowing.net/2025/john-michael-finley-is-on-tour-in-sequel-i-can-only-imagine-2-trailer/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "\"I just want to write something that helps people.\" Lionsgate has revealed the official trailer for a movie called I Can Only Imagine 2, a sequel to the faith-based music movie hit I Can Only Imagine from 2018. Inspired by the life story of musician Bart Millard and his band MercyMe, this sequel continues on the next steps forward following up on the sudden success seen in the first movie. It's opening in theaters next February. From co-directors Andrew Erwin and Brent McCorkle, starring John Michael Finley back again in the lead role. Bart Millard, lead singer of MercyMe, faces a personal crisis at the peak of his success. As his world unravels, he struggles with his beliefs & inner demons while seeking a path through adversity. Based on the heartfelt true story behind the hit single \"Even If\" (listen to it here), I Can Only Imagine 2 is the inspiring next chapter of faith, family, and finding God in the fire. This sequel stars John Michael Finley, Milo Ventimiglia, Sophie Skelton, Arielle Kebbel, Sammy Dell, with Trace Adkins and Dennis Quaid. This definitely is not my jam at all, but I'm sure there are many fans out there who can't wait for it.", "actors": ["John Michael Finley back again in the lead role", "Trace Adkins", "Dennis Quaid"], "trailerUrl": "https://www.youtube.com/watch?v=m4M6Vi4Uc04"}, {"title": "Kokuho", "date": "February 20 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/kokuho25rls4.jpg", "infoUrl": "https://www.firstshowing.net/2025/another-us-trailer-for-kokuho-japanese-film-about-kabuki-actors/", "releaseNotes": "Expands", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "In post-war Japan's economic boom, gangster family-born Kikuo Tachibana finds himself adopted by a kabuki actor. Despite life's challenges, he develops into a gifted performer.", "actors": ["Ai Mikami", "Takahiro Miura", "Emma Miyazawa"], "trailerUrl": "https://www.youtube.com/watch?v=p6k9Y-irvOE", "genres": ["Drama"]}, {"title": "Psycho Killer", "date": "February 20 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/psychokiller26v2.jpg", "infoUrl": "https://www.firstshowing.net/2025/first-trailer-for-serial-killer-film-psycho-killer-with-georgina-campbell/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "A police officer tracks a killer after her husband, a highway patrolman, becomes one of his victims.", "actors": ["Georgina Campbell", "James Preston Rogers", "Malcolm McDowell"], "trailerUrl": "https://www.youtube.com/watch?v=pwq8gwdVxts", "genres": ["Crime", "Horror", "Thriller"]}, {"title": "EPiC: Elvis Presley in Concert", "date": "February 27 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/epicelvis26rls2.jpg", "infoUrl": "https://www.firstshowing.net/2026/fascinating-full-trailer-for-epic-elvis-presley-in-concert-documentary/", "releaseNotes": "Expands", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "Follows Elvis Presley, featuring never-before-seen footage and recordings.", "actors": ["Elvis Presley"], "trailerUrl": "https://www.youtube.com/watch?v=2s_dCvUgOBI", "genres": ["Documentary", "Music"]}, {"title": "K-Pops!", "date": "February 27 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/kpops26rls1.jpg", "infoUrl": "https://www.firstshowing.net/2026/fun-trailer-for-music-comedy-movie-k-pops-starring-anderson-paak/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "Follows a washed-up musician who jumps at the chance to capitalize on his long-lost son's stardom for his own renaissance, but learns that fatherhood is much more than stardom.", "actors": ["Anderson .Paak", "Jee Young Han", "Soul Rasheed"], "trailerUrl": "https://www.youtube.com/watch?v=idqmEVQIVaY", "genres": ["Comedy", "Drama"]}, {"title": "Pillion", "date": "February 27 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/pillion25rls5.jpg?quality=98", "infoUrl": "https://www.firstshowing.net/2026/official-a24-us-trailer-for-pillion-film-featuring-melling-skarsgard/", "releaseNotes": "Expands", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "A directionless man is swept off his feet when an enigmatic, impossibly handsome biker takes him on as his submissive.", "actors": ["Harry Melling", "Alexander Skarsg\u00e5rd", "Douglas Hodge"], "trailerUrl": "https://www.youtube.com/watch?v=Gl8n5I-IIHU", "genres": ["Comedy", "Drama", "Romance"]}, {"title": "Scream 7", "date": "February 27 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/scream726v4.jpg", "infoUrl": "https://www.firstshowing.net/2025/first-trailer-for-ghostface-horror-sequel-scream-7-with-neve-campbell/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "When a new Ghostface killer emerges in the town where Sidney Prescott has built a new life, her darkest fears are realized as her daughter becomes the next target.", "actors": ["Neve Campbell", "Courteney Cox", "Isabel May"], "trailerUrl": "https://www.youtube.com/watch?v=UJrghaPJ0RY", "genres": ["Horror", "Mystery"]}], "March": [{"title": "Pixar's Hoppers", "date": "March 6 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/PixarHoppersv3.jpg", "infoUrl": "https://www.firstshowing.net/2025/beavers-gone-wild-full-trailer-for-pixars-hoppers-movie-about-animals/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "\"When you gotta eat, eat.\" Pixar has unveiled their main official trailer for their next original movie titled Hoppers, opening in theaters in March 2026. This looks awesome! Pixar's Hoppers is an original project written and directed by Daniel Chong, best known for the We Bare Bears: The Movie and \"We Bare Bears\" series before making this for Pixar. An animal lover uses technology that places her consciousness into a robotic beaver to uncover mysteries within the animal world beyond her imagination. The concept in this is that scientists discover how to \"hop\" the human consciousness into lifelike robotic animals, allowing us to communicate with animals as animals! Mabel Tanaka (voiced by Piper Curda) ends up putting her mind inside of a beaver and off we go on this fun animal adventure. The voice cast features Piper with Bobby Moynihan as King George, a beaver, and Jon Hamm as Mayor Jerry, a greedy mayor they must defeat. This absolutely does feel like Avatar - especially once she unites the animal kingdom in uprising against the humans. But of course there's going to be more twists and turns in this. Looks like a wacky fun time! I'm in.", "actors": ["Bobby Moynihan as King George", "Jon Hamm as Mayor Jerry"], "trailerUrl": "https://www.youtube.com/watch?v=PypDSyIRRSs"}, {"title": "Protector", "date": "March 6 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/protector26mil2.jpg?quality=98", "infoUrl": "https://www.firstshowing.net/2025/milla-jovovich-matthew-modine-in-action-thriller-protector-trailer/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "Former war hero Nikki's peaceful life is shattered when her daughter is kidnapped. Thrust into the criminal underworld while hunted by cops and military, she must fight to rescue her child.", "actors": ["Milla Jovovich", "Matthew Modine", "D.B. Sweeney"], "trailerUrl": "https://www.youtube.com/watch?v=MJm_msj9BDU", "genres": ["Action", "Thriller"]}, {"title": "Reminders of Him", "date": "March 13 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/remindersofhim26v2.jpg?quality=98", "infoUrl": "https://www.firstshowing.net/2025/maika-monroe-tyriq-withers-star-in-reminders-of-him-movie-trailer/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "After prison, a woman attempts to reconnect with her young daughter but faces resistance from everyone except a bar owner with ties to her child. As they grow closer, she must confront her past mistakes to build a hopeful future.", "actors": ["Maika Monroe", "Jennifer Robertson", "Bradley Whitford"], "trailerUrl": "https://www.youtube.com/watch?v=i36Zw32GfRQ", "genres": ["Drama", "Romance"]}, {"title": "undertone", "date": "March 13 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/undertone26rls3.jpg?quality=98", "infoUrl": "https://www.firstshowing.net/2026/scary-second-trailer-for-a24s-undertone-podcast-audio-horror-film/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "A sound recordist captures strange sonic phenomena underneath their house, and things escalate from there.", "actors": ["Shaun Munro"], "trailerUrl": "https://www.youtube.com/watch?v=1_TRSEcMvR0", "genres": ["Short", "Horror", "Sci-Fi"]}, {"title": "98th Academy Awards", "date": "March 15 (Sunday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/oscars26marv3.jpg", "infoUrl": "https://www.firstshowing.net/2026/academy-awards-winners-2026/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "The 98th Academy Awards are finally upon us and it's time to watch the show and discover the winners of the most prestigious award in Hollywood. The Oscars have played out over a long winter, finally wrapping up this year's awards season in mid March \u2013 which feels a bit too much of a wait. Now it's time to hand out all the golden statues. Awards will be marked below in the list alongside noms. There are ten Best Picture options from 2025, including Sinners and Brazil's The Secret Agent and One Battle After Another and the wonderful Train Dreams. As a huge fan, I'm ready for PTA's masterpiece One Battle After Another to collect most awards. But who is winning the acting prizes? DiCaprio or Chalamet? After months of anticipation and buzz, we're ready to find out what The Academy members have chosen. Every nominated movie is a worthy contender - including Sentimental Value and F1 and Little Amelie and Frankenstein and so many others. Now it's time to discover who is taking home Oscars, and who isn't, at the annual Academy Awards. The full set of nominees below will be updated with each winner added once revealed live - refresh for updates.", "actors": [], "trailerUrl": ""}, {"title": "The Pout-Pout Fish", "date": "March 20 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/poutpoutfishv1.jpg", "infoUrl": "https://www.firstshowing.net/2025/animated-comedy-the-pout-pout-fish-trailer-with-offerman-oyama/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "Join two aquatic misfits as they embark on an impossible journey to save their home.", "actors": ["Miranda Otto", "Amy Sedaris", "Nick Offerman"], "trailerUrl": "https://www.youtube.com/watch?v=NhQfp1eITTY", "genres": ["Animation"]}, {"title": "Ready or Not 2: Here I Come", "date": "March 20 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/readyornot2herev3.jpg?quality=98", "infoUrl": "https://www.firstshowing.net/2026/wild-full-trailer-for-ready-or-not-2-here-i-come-with-samara-weaving/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "After surviving one deadly game, Grace and her sister Faith must now outrun four rival families competing for a powerful throne - winner takes all.", "actors": ["Shawn Hatosy", "Samara Weaving", "Elijah Wood"], "trailerUrl": "https://www.youtube.com/watch?v=jczr0KCloXk", "genres": ["Comedy", "Horror", "Thriller"]}, {"title": "Forbidden Fruits", "date": "March 27 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/forbiddenfruits26v2.jpg", "infoUrl": "https://www.firstshowing.net/2026/mall-witches-be-wild-in-forbidden-fruits-dark-comedy-full-trailer/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "At a mall store, Apple leads a secret witch cult with coworkers Cherry and Fig. New hire Pumpkin questions their sisterhood, forcing them to confront inner darkness or meet violent ends.", "actors": ["Lili Reinhart", "Lola Tung", "Victoria Pedretti"], "trailerUrl": "https://www.youtube.com/watch?v=0nyUCq9k7_0", "genres": ["Comedy", "Horror"]}, {"title": "The Mummy Returns", "date": "March 27 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/mummyreturns26v1.jpg", "infoUrl": "https://www.firstshowing.net/2026/new-trailer-for-the-mummy-returns-25th-anniversary-re-release/", "releaseNotes": "Re-Release", "isNationwide": true, "isReRelease": true, "isImax": false, "synopsis": "The mummified body of Imhotep is shipped to a museum in London, where he once again wakes and begins his campaign of rage and terror.", "actors": ["Brendan Fraser", "Rachel Weisz", "John Hannah"], "trailerUrl": "https://www.youtube.com/watch?v=BOh3mbolnfA", "genres": ["Action", "Adventure", "Fantasy"]}, {"title": "She Dances", "date": "March 27 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/shedances26v1.jpg", "infoUrl": "https://www.firstshowing.net/2026/family-drama-film-she-dances-trailer-with-steve-zahn-audrey-zahn/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "A struggling single father tries to reconnect with his distant teenage daughter while chaperoning her at a regional dance competition in the Southeast.", "actors": ["Ethan Hawke", "Steve Zahn", "Rosemarie DeWitt"], "trailerUrl": "https://www.youtube.com/watch?v=eKDjgj0UUNg", "genres": ["Comedy", "Drama"]}, {"title": "They Will Kill You", "date": "March 27 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/theywillkillyou26v4.jpg", "infoUrl": "https://www.firstshowing.net/2026/zazie-beetz-fights-back-in-they-will-kill-you-horror-comedy-trailer/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "A woman takes a job as a housekeeper in a NYC high-rise, unaware of the building's history of disappearances. She soon realizes the community is shrouded in mystery.", "actors": ["Patricia Arquette", "Tom Felton", "Zazie Beetz"], "trailerUrl": "https://www.youtube.com/watch?v=AqNFJUihSHg", "genres": ["Action", "Comedy", "Horror"]}], "April": [{"title": "The Super Mario Galaxy Movie", "date": "April 1 (Wednesday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/supermariogalaxyv11.jpg", "infoUrl": "https://www.firstshowing.net/2026/final-trailer-for-illuminations-super-mario-galaxy-movie/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "Mario ventures into space, exploring cosmic worlds and tackling galactic challenges far from the familiar Mushroom Kingdom.", "actors": ["Chris Pratt", "Anya Taylor-Joy", "Benny Safdie"], "trailerUrl": "https://www.youtube.com/watch?v=En5QZmL5R1s", "genres": ["Animation", "Adventure", "Comedy"]}, {"title": "The Drama", "date": "April 3 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/thedrama26v4.jpg", "infoUrl": "https://www.firstshowing.net/2026/intriguing-full-trailer-for-the-drama-with-robert-pattinson-zendaya/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "Days before their wedding, a couple's relationship is shaken when one partner discovers unsettling truths about the other.", "actors": ["Robert Pattinson", "Mamoudou Athie", "Alana Haim", "Hailey Gates"], "trailerUrl": "https://www.youtube.com/watch?v=6zmKcUa4Xxk", "genres": ["Comedy", "Romance"]}, {"title": "Exit 8", "date": "April 10 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/exit8yellowrls5.jpg", "infoUrl": "https://www.firstshowing.net/2026/official-us-trailer-for-exit-8-clever-japanese-metro-time-loop-thriller/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "A young woman flees through the summer night with child in tow, desperate to escape her past. As dawn approaches, all that stands between them and a new life are the mysteries lying ahead.", "actors": ["Travis Bailey", "Samantha Elkins", "Hannah Lees", "Evan Simmons"], "trailerUrl": "https://www.youtube.com/watch?v=DlRQ1oatOt8", "genres": ["Short", "Thriller"]}, {"title": "You, Me & Tuscany", "date": "April 10 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/youmetuscany261.jpg", "infoUrl": "https://www.firstshowing.net/2025/halle-bailey-rege-jean-page-in-you-me-tuscany-italy-romance/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "\"You're a chef? You belong here.\" Universal Pictures has revealed an official trailer for the romantic comedy You, Me and Tuscany, formerly known as Italianna. This amusing love story set in Tuscany, Italy, of course, is about two lovers who cross paths under awkward circumstances but sparks fly. An Italian chef and uptight British lawyer fall in love at a wedding in Italy. From Will Packer, the blockbuster producer of Girls Trip and the Ride Along franchise, comes a delicious romantic comedy about one little lie, one large Italian villa, and two people getting lost in the sauce of love. Halle Bailey stars as Anna, a young woman who has abandoned her dreams of becoming a chef and is now drifting through her 20s with a series of bad choices. The film's full international cast includes Reg\u00e9-Jean Page as her new beau, named Michael, with Aziza Scott, Isabella Ferrari, Lorenzo de Moor as Matteo, Marco Calvani as a taxi driver who befriends Anna, and Nia Vardalos as Anna's house-sitting client, Mrs. Dunn. This looks super sweet and extra goofy, perhaps a bit too goofy with this mix-up plot & fake fiance stunt and all that. But maybe it'll be fun anyway.", "actors": ["Aziza Scott", "Isabella Ferrari", "Lorenzo de Moor as Matteo", "Marco Calvani as a taxi driver who befriends Anna"], "trailerUrl": "https://www.youtube.com/watch?v=09kuFgvohIU"}, {"title": "Mother Mary", "date": "April 17 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/mothermary26rls1.jpg", "infoUrl": "https://www.firstshowing.net/2025/official-trailer-for-mother-mary-with-anne-hathaway-michaela-coel/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "A horrifying moment inside the mind of a schizophrenic religious fundamentalist.", "actors": ["Alexandra Feld"], "trailerUrl": "https://www.youtube.com/watch?v=ATGaqU6Srcc", "genres": ["Short", "Fantasy", "Horror"]}, {"title": "Lee Cronin's The Mummy", "date": "April 17 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/TheMummy26rls2.jpg", "infoUrl": "https://www.firstshowing.net/2026/freaky-full-trailer-for-lee-cronins-the-mummy-with-may-calamawy/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "The young daughter of a journalist disappears into the desert without a trace-eight years later, the broken family is shocked when she is returned to them, as what should be a joyful reunion turns into a living nightmare.", "actors": ["Jack Reynor", "Laia Costa", "Veronica Falc\u00f3n"], "trailerUrl": "https://www.youtube.com/watch?v=XJ0uv-phsDk", "genres": ["Horror"]}, {"title": "Normal", "date": "April 17 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/normal26rls1.jpg", "infoUrl": "https://www.firstshowing.net/2026/full-trailer-for-all-out-snowy-action-movie-normal-with-bob-odenkirk/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "In a small town during the height of Covid, three acquaintances find themselves drawn closer together at a local fish and chips shop. Each carries their own weight of isolation-one struggling with loss, two with failing businesses...", "actors": ["Michael Bridgeman", "Henkelina Mick", "Shannyn Kelly"], "trailerUrl": "https://www.youtube.com/watch?v=5OndK0w1lYY", "genres": ["Short", "Drama"]}, {"title": "Broken Bird", "date": "April 24 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/brokenbird26v1.jpg", "infoUrl": "https://www.firstshowing.net/2026/official-trailer-for-broken-bird-mortician-horror-with-rebecca-calder/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "Birdie is a biracial girl raised by her mom in a NJ suburb. She spends a visitation day with her father, and debates inviting him back into her life as she prepares for her Bat Mitzvah and adulthood.", "actors": ["Bill Aiken", "Chad L. Coleman", "Mel House"], "trailerUrl": "https://www.youtube.com/watch?v=ij0c5o3EVWg", "genres": ["Short", "Drama"]}, {"title": "Michael", "date": "April 24 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/Michael2025Tsr7.jpg?quality=98", "infoUrl": "https://www.firstshowing.net/2026/jaafar-jackson-stars-as-mj-in-michael-biopic-movie-official-trailer/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "The story of the famous musician Michael Jackson, known as the King of Pop.", "actors": ["Jaafar Jackson", "Juliano Valdi", "Tony von Halle"], "trailerUrl": "https://www.youtube.com/watch?v=mbtgEE6rkxw", "genres": ["Biography", "Drama", "History"]}, {"title": "Over Your Dead Body", "date": "April 24 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/overyourdeadbody1.jpg", "infoUrl": "https://www.firstshowing.net/2026/samara-weaving-jason-segel-in-over-your-dead-body-film-trailer/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "A dysfunctional married couple retreats to a secluded cabin to repair their relationship, but each secretly plots to murder the other.", "actors": ["Samara Weaving", "Jason Segel", "Timothy Olyphant"], "trailerUrl": "https://www.youtube.com/watch?v=pGxKTIegUZ4", "genres": ["Action", "Comedy", "Thriller"]}], "May": [{"title": "Animal Farm", "date": "May 1 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/animalfarm26v2.jpg", "infoUrl": "https://www.firstshowing.net/2025/full-trailer-for-andy-serkis-directed-animal-farm-animated-comedy/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "A successful farmyard revolution by the resident animals vs. the farmer goes horribly wrong when the victors create a new tyranny among themselves.", "actors": ["Gordon Heath", "Maurice Denham", "Gilles Cheslton"], "trailerUrl": "https://www.youtube.com/watch?v=g8wLmj9SiKM", "genres": ["Animation", "Drama"]}, {"title": "Deep Water", "date": "May 1 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/deepwater26v2.jpg", "infoUrl": "https://www.firstshowing.net/2026/aaron-eckhart-in-plane-crash-shark-movie-deep-water-teaser-trailer/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "A well-to-do husband who allows his wife to have affairs in order to avoid a divorce becomes a prime suspect in the disappearance of her lovers.", "actors": ["Ben Affleck", "Ana de Armas", "Tracy Letts"], "trailerUrl": "https://www.youtube.com/watch?v=tK0NkjIa4yo", "genres": ["Crime", "Drama", "Mystery"]}, {"title": "The Devil Wears Prada 2", "date": "May 1 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/devilwearsprada2tsr3.jpg", "infoUrl": "https://www.firstshowing.net/2026/fancy-full-trailer-for-the-devil-wears-prada-2-with-streep-hathaway/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "Follows Miranda Priestly's struggle against Emily Charlton, her former assistant turned rival executive, as they compete for advertising revenue amidst declining print media while Miranda nears retirement.", "actors": ["Meryl Streep", "Emily Blunt", "Anne Hathaway"], "trailerUrl": "https://www.youtube.com/watch?v=e9HXmMnUEdE", "genres": ["Comedy", "Drama"]}, {"title": "Hokum", "date": "May 1 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/hokum26rls3.jpg", "infoUrl": "https://www.firstshowing.net/2026/freaky-full-trailer-for-hokum-irish-witch-horror-starring-adam-scott/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "A horror writer visits an Irish inn to scatter his parents' ashes, unaware the property is said to be haunted by a witch.", "actors": ["Adam Scott", "Austin Amelio", "David Wilmot"], "trailerUrl": "https://www.youtube.com/watch?v=jP2nDyQWBOU", "genres": ["Horror"]}, {"title": "Billie Eilish - Hit Me Hard and Soft: The Tour (Live in 3D)", "date": "May 8 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/billieeilish3d26v2.jpg", "infoUrl": "https://www.firstshowing.net/2025/first-trailer-for-james-cameron-directed-billie-eilish-3d-concert-doc/", "releaseNotes": "Live in 3D", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "An accompanying 3D concert film, documenting the Manchester shows and co-directed by Eilish and James Cameron.", "actors": ["James Cameron", "Billie Eilish", "Finneas O'Connell"], "trailerUrl": "https://www.youtube.com/watch?v=grs2hNHXKdQ", "genres": ["Documentary", "Music"]}, {"title": "The Sheep Detectives", "date": "May 8 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/sheepdetectivesv1.jpg", "infoUrl": "https://www.firstshowing.net/2025/fun-mystery-comedy-the-sheep-detectives-trailer-with-hugh-jackman/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "\"Who killed George? What are they hiding?\" Amazon MGM Studios has revealed the official trailer for the movie The Sheep Detectives, a whodunit mystery comedy about sheep - arriving in theaters May 2026 next summer. The title was originally Three Bags Full: A Sheep Detective Movie, but they switched to the much simpler The Sheep Detectives instead. It's a herder mystery, and everyone is a suspect. Every night a shepherd reads aloud a murder mystery or detective novel, pretending his sheep can understand anything. When he is found dead, the sheep realize at once that it was a murder and think they know everything about how to go about solving it. Proving that even sheep can be brilliant crime-solvers. Starring Hugh Jackman as the shepherd George, joined by Nicholas Braun, Nicholas Galitzine, Molly Gordon, Hong Chau, Emma Thompson, Julia Louis-Dreyfus, Bryan Cranston, Chris O'Dowd, Regina Hall, Patrick Stewart, Bella Ramsey, and Rhys Darby. I quite like this concept! It's cute and fun and clever. It looks good - a fun spin on the whodunit movie trend with an impressive cast. VFX are solid so far. Check this out.", "actors": ["Hugh Jackman as the shepherd George", "Nicholas Galitzine", "Molly Gordon", "Hong Chau"], "trailerUrl": "https://www.youtube.com/watch?v=pyZI5oM6hWk"}, {"title": "Top Gun", "date": "May 13 (Wednesday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/topgun86rlsv1.jpg", "infoUrl": "https://www.youtube.com/watch?v=ArOMXELHiLw", "releaseNotes": "Re-Release", "isNationwide": true, "isReRelease": true, "isImax": false, "synopsis": "The Top Gun Naval Fighter Weapons School is where the best of the best train to refine their elite flying skills. When hotshot fighter pilot Maverick is sent to the school, his reckless attitude and cocky demeanor put him at odds ...", "actors": ["Tom Cruise", "Tim Robbins", "Kelly McGillis"], "genres": ["Action", "Drama"]}, {"title": "In The Grey", "date": "May 15 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/inthegrey26rls2.jpg", "infoUrl": "https://www.firstshowing.net/2026/guy-ritchies-in-the-grey-trailer-with-jake-gyllenhaal-henry-cavill/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "Revolves around two extraction specialists who have to designate a route of escape for a senior female negotiator.", "actors": ["Eiza Gonz\u00e1lez", "Rosamund Pike", "Henry Cavill"], "trailerUrl": "https://www.youtube.com/watch?v=l3HTmm5_lsk", "genres": ["Action", "Drama"]}, {"title": "Is God Is", "date": "May 15 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/isgodis26rls1.jpg", "infoUrl": "https://www.firstshowing.net/2026/kara-young-in-full-trailer-for-is-god-is-thriller-about-two-twin-sisters/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "Two sisters embark on an epic quest for revenge; confronting a charged family history that will push them to extraordinary lengths.", "actors": ["Xavier Nealy-Davis", "Sterling K. Brown", "Vivica A. Fox"], "trailerUrl": "https://www.youtube.com/watch?v=pgtdkuNFoKk", "genres": ["Drama", "Mystery"]}, {"title": "Obsession", "date": "May 15 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/obsession26rls2.jpg", "infoUrl": "https://www.firstshowing.net/2026/insane-full-trailer-for-curry-barkers-obsession-romance-horror-film/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "An aspiring singer/songwriter finds herself in a dangerous living situation when she befriends a strange but seemingly kind girl who offers her a room to live in during her troubled times.", "actors": ["Michael Johnston as Bear", "Inde Navarrette as Nikki", "Megan Lawless", "Cooper Tomlinson"], "trailerUrl": "https://www.youtube.com/watch?v=TaaDkbG3I7g", "genres": ["Crime", "Horror", "Thriller"]}, {"title": "Poetic License", "date": "May 15 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/poeticlicensev1.jpg", "infoUrl": "https://www.imdb.com/title/tt32063220/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "", "actors": ["Shayle Gardner", "Winifred McCarthy", "Ivo Dawson", "Wilfred Fletcher"], "genres": ["Short", "Comedy"]}, {"title": "I Love Boosters", "date": "May 22 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/iloveboosters26v1.jpg", "infoUrl": "https://www.firstshowing.net/2026/first-look-teaser-for-boots-rileys-i-love-boosters-with-keke-palmer/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "Follows a group of shoplifters who take aim at a cutthroat fashion maven.", "actors": ["Keke Palmer", "LaKeith Stanfield", "Naomi Ackie"], "trailerUrl": "https://www.youtube.com/watch?v=rnfTmSAnS3c", "genres": ["Adventure", "Comedy", "Sci-Fi"]}, {"title": "Backrooms", "date": "May 29 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/backrooms26rls1.jpg", "infoUrl": "https://www.firstshowing.net/2026/chilling-teaser-trailer-for-kane-parsons-sci-fi-backrooms-a24-film/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "A cameraman helping to shoot an indie film suddenly finds himself wandering a liminal space.", "actors": ["Aakash", "Henry", "Kane Parsons"], "trailerUrl": "https://www.youtube.com/watch?v=tKGhxMi50y8", "genres": ["Short", "Horror", "Mystery"]}, {"title": "The Breadwinner", "date": "May 29 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/breadwinner26rls1.jpg", "infoUrl": "https://www.firstshowing.net/2025/first-trailer-for-dad-comedy-the-breadwinner-starring-nate-bargatze/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "\"She makes it look so easy, but it's so hard!\" Of course it is! Sony Pictures has revealed the official trailer for a comedy called The Breadwinner, a family comedy directed by Eric Appel (of Weird: The Al Yankovic Story, Die Hart) and starring comedian Nate Bargatze in his first ever feature film. Not to be confused with the 2017 animated movie from Afghanistan also titled The Breadwinner. This one is about a dad trying to navigate his sudden time as a stay-at-home dad when his wife leaves for work. One dad. Three kids. Zero clue. A supermom lands a Shark Tank deal, switching roles with her breadwinner husband. He struggles to adapt as a stay-at-home dad to their three daughters. \"Nate finds out quickly that running the household is the toughest gig he\u2019s ever had.\" Nate Bargatze stars \u2013 with Mandy Moore, Colin Jost, Zach Cherry, Martin Herlihy, Kate Berlant, Kumail Nanjiani, and Will Forte. It looks more like a fake SNL spoof trailer than a trailer for an actual, real movie. Not my kind of dumb comedy! Ughh this guy is such a doofus.", "actors": ["Mandy Moore", "Colin Jost", "Zach Cherry", "Martin Herlihy"], "trailerUrl": "https://www.youtube.com/watch?v=19PLc6hpTvA", "genres": ["Comedy"]}, {"title": "Tuner", "date": "May 29 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/tuner26rls1.jpg", "infoUrl": "https://www.firstshowing.net/2026/dustin-hoffman-leo-woodall-in-tuner-clever-heist-thriller-trailer/", "releaseNotes": "Expands", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "A talented piano tuner's meticulous skills for tuning pianos lead him to discover an unexpected aptitude for cracking safes, turning his life upside down.", "actors": ["Leo Woodall", "Dustin Hoffman", "Havana Rose Liu"], "trailerUrl": "https://www.youtube.com/watch?v=rdlOZhl-nSA", "genres": ["Crime", "Thriller"]}], "June": [{"title": "Masters of the Universe", "date": "June 5 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/mastersuniverse26v1.jpg", "infoUrl": "https://www.firstshowing.net/2026/epic-first-trailer-for-masters-of-the-universe-movie/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "A young man on Earth discovers a fabulous secret legacy as the prince of an alien planet, and must recover a magic sword and return home to protect his kingdom.", "actors": ["Nicholas Galitzine", "Morena Baccarin", "Alison Brie"], "trailerUrl": "https://www.youtube.com/watch?v=ZmEx7wQI6RY", "genres": ["Action", "Adventure", "Family"]}, {"title": "Power Ballad", "date": "June 5 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/powerballad26v2.jpg", "infoUrl": "https://www.firstshowing.net/2026/paul-rudd-vs-nick-jonas-in-john-carneys-power-ballad-movie-trailer/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "An uplifting music-driven story about a wedding singer, a rock star, and the song that comes between them.", "actors": ["Paul Rudd", "Jack Reynor", "Havana Rose Liu"], "trailerUrl": "https://www.youtube.com/watch?v=Um_WWbB8Tm0", "genres": ["Comedy", "Musical"]}, {"title": "Scary Movie 6", "date": "June 5 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/scarymovie626v3.jpg", "infoUrl": "https://www.firstshowing.net/2026/hilarious-official-trailer-for-scary-movie-reboot-from-marlon-wayans/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "\"I have been preparing for this for years.\" Paramount Pictures has unveiled the hilarious official trailer for the comedy spoof sequel Scary Movie, also known as Scary Movie 6 (or Scary Movie VI), reviving this spoof comedy franchise that ran for decades. It's a nice return because it's good to see all these recent horror movies spoofed in this funny way! \"We're baaaaaack.\" The very first Scary Movie debuted in 2000 and the series continued on with sequels in 2001, 2003, 2006, and most recently in 2013 - it has been a full 13 years since the last one. This comedy sequel is a riff on the recent Scream 7 - the Core Four are back in the killer\u2019s crosshairs and no horror movie IP is safe. Marlon Wayans, Shawn Wayans, Anna Faris, and Regina Hall reunite in Scary Movie alongside returning favorites and fresh faces to slash through reboots, remakes, requels, prequels, sequels, spin-offs, elevated horror, origin stories, anything with the word legacy in it, and every \"final chapter\" that absolutely isn\u2019t final. \ud83d\ude31 Ha ha. The ensemble cast also includes Jon Abrahams, Lochlyn Munro, Dave Sheridan, Cheri Oteri, Anthony Anderson, Chris Elliott, Damon Wayans Jr, & many others. I hope this means spoof comedies are coming back! Between last year's The Naked Gun and this, we could use more of these - always good fun to laugh at how dumb everything is nowadays. Enjoy.", "actors": [], "trailerUrl": "https://www.youtube.com/watch?v=0fZ58S-7QP0", "genres": ["Comedy"]}, {"title": "The Death of Robin Hood", "date": "June 19 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/deathofrobinhoodv1.jpg", "infoUrl": "https://www.firstshowing.net/2026/the-death-of-robin-hood-trailer-with-hugh-jackman-jodie-comer/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "Robin Hood grapples with his past life of crime and murder while in the hands of a mysterious woman after being badly injured.", "actors": ["Jodie Comer", "Bill Skarsg\u00e5rd", "Hugh Jackman"], "trailerUrl": "https://www.youtube.com/watch?v=tlSDDuWxO_0", "genres": ["Adventure", "Drama"]}, {"title": "Girls Like Girls", "date": "June 19 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/girlslikegirls26v1.jpg", "infoUrl": "https://www.firstshowing.net/2026/sapphic-romance-girls-like-girls-trailer-with-maya-da-costa-myra-molloy/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "Coley, 17, from rural Oregon, navigates intimacy after her mother's passing. Meeting Sonya sparks new feelings, but self-doubt hinders their connection. Sonya, unfamiliar with dating girls, is uncertain. They learn to embrace emot...", "actors": ["Zach Braff", "Maya Da Costa", "Myra Molloy"], "trailerUrl": "https://www.youtube.com/watch?v=ZC1kEknG2ro"}, {"title": "Pixar's Toy Story 5", "date": "June 19 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/toystory526v3.jpg", "infoUrl": "https://www.firstshowing.net/2026/full-trailer-for-pixars-toy-story-5-sequel-with-lilypad/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "\"Playtime has a new look.\" Disney & Pixar have revealed the main official trailer for the Pixar sequel Toy Story 5, arriving in theaters for Summer 2026 this June - a full 31 years after the original Toy Story in 1995. After three other sequels to the original over many years, this time the toys are finally going to deal with the elephant in the room \u2013 technology. \ud83d\ude31 Buzz, Woody, Jessie are challenged after being introduced to what kids are obsessed with today: electronics. Essentially in the form of a learning tablet. The villain is a high-tech frog-shaped smart tablet named Lilypad voiced by Greta Lee (as introduced in the teaser). For those of you that don't have kids, yep these things are real. Conan O'Brien will also be a part of the voice cast as toilet training tech toy, Smarty Pants. All the regulars are back: Tom Hanks returns as ever loyal cowboy Woody, Tim Allen is back as Buzz Lightyear, and Joan Cusack saddles up again as Jessie. And interestingly, Andrew Stanton is directing - he has made plenty of Pixar movies before, but this is his first Toy Story movie for the animation studio. From Toy Story 4 (in 2019), Tony Hale is also back as Forky, and Bonnie is back to round up all her favorite toys. This looks like good fun! Times may change but friends are forever. I'm very curious to see how they defeat Lilypad and what it takes to get Bonnie to stop using it.", "actors": [], "trailerUrl": "https://www.youtube.com/watch?v=c51ND9Hdbw0"}, {"title": "Jackass 5", "date": "June 26 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/jackass5in26v1.jpg", "infoUrl": "https://en.wikipedia.org/wiki/Jackass_(franchise)#Untitled_fifth_Jackass_film_(2026)", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "", "actors": ["Jason 'Wee Man' Acu\u00f1a", "Lance Bangs", "Sean Cliver"], "genres": ["Comedy"]}], "July": [{"title": "Minions & Monsters", "date": "July 1 (Wednesday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/minionsmonstersv1.jpg", "infoUrl": "https://www.firstshowing.net/2026/fun-trailer-for-minions-3-animated-sequel-titled-minions-monsters/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "Laundry day goes cosplay when a Minion noob gets a seat at the table of some pro-role-playing gamers. Starting as a punching bag for monsters and punchline for peers, his perseverance unlocks bardacious skills just in time to save...", "actors": ["Pierre Coffin"], "trailerUrl": "https://www.youtube.com/watch?v=ZSdOwt-G49w", "genres": ["Animation", "Short", "Comedy"]}, {"title": "Young Washington", "date": "July 3 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/youngwashingtonrls2.jpg", "infoUrl": "https://www.firstshowing.net/2025/first-teaser-for-young-washington-movie-with-andy-serkis-ben-kingsley/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "\"What happened, Washington? All those bullet holes in your jacket...\" The religious movie distributor called Angel Studios has revealed their first look teaser trailer for Young Washington, a traditionalist look back at the origin story of \"America's first leader.\" The story of America's first president - George Washington. From filmmaker Jon Erwin (director of Jesus Revolution, I Can Only Imagine, House of David) comes a powerful new historical epic based on the true story that shaped a nation. Introducing William Franklyn-Miller as the young George and also starring Mary-Louise Parker as his mom Mary Washington, Kelsey Grammer as Lord Fairfax, Andy Serkis as Edward Braddock, Jonno Davies as James Mackay, and Ben Kingsley as Robert Dinwiddie. This film explores the courage, sacrifice, and destiny that forged a legendary leader \u2013 following George \"fighting through intense battles in the French and Indian War and fending for himself in tense military meetings.\" What will they leave out? Young Washington will open in theaters in July 2026 \u2013 just before Independence Day 2026, which will mark the 250th anniversary of the signing of the Declaration of Independence. Of course they're releasing it then. This looks like an epic history lesson, similar to The Patriot from 2000, but it'll also be exceptionally pro-America in a very cringe way. Have at it.", "actors": ["Mary-Louise Parker as his mom Mary Washington", "Kelsey Grammer as Lord Fairfax", "Andy Serkis as Edward Braddock", "Jonno Davies as James Mackay"], "trailerUrl": "https://www.youtube.com/watch?v=_Q3WkycWjLc", "genres": ["History"]}, {"title": "Moana [Live-Action]", "date": "July 10 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/moanalive26v2.jpg", "infoUrl": "https://www.firstshowing.net/2026/full-trailer-for-disneys-live-action-moana-feat-dwayne-johnson/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "\"Are you ready to be?\" \"Let's go save the world.\" Dive in! Disney has unveiled the full trailer for their next live-action movie based on an animated classic - Moana the live-action version is hitting theaters in July 2026 this summer. (Also known as Vaiana in other countries.) Just in time to celebrate the 10th anniversary of the original movie \u2013 Disney Animation's Moana starring the voices of Dwayne Johnson & Auli'i Cravalho, from 2016. While they did bring back Dwayne Johnson to also star in this as Maui again, they recast the lead role and it will star actress Catherine Laga'aia as Moana instead of the original voice Auli'i Cravalho (who is still involved as an executive producer on this one). The cast also includes John Tui as Chief Tui, Frankie Adams, and Rena Owen and Gramma Tala. In ancient Polynesia, when a terrible curse incurred by the demigod Maui reaches Moana's island, she answers the Ocean's call to seek out Maui to set things right. \"The ocean chose her for a reason.\" This trailer seems familiar because it's many of the best bits from the animation recreated all over again here. For now this actually doesn't look that bad. Will you watch it?", "actors": ["Auli'i Cravalho"], "trailerUrl": "https://www.youtube.com/watch?v=n7f6hlKsxxo"}, {"title": "Cut Off", "date": "July 17 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/cutoff26rlsv1.jpg", "infoUrl": "https://www.imdb.com/title/tt36246412/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "Two rich siblings who are cut off from their parents", "actors": ["Jonah Hill", "Kristen Wiig"], "genres": ["Drama"]}, {"title": "Evil Dead Burn", "date": "July 24 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/EvilDeadburn26v2.jpg", "infoUrl": "https://www.imdb.com/title/tt31170389/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "Plot is under wraps.", "actors": ["Luciane Buchanan", "Hunter Doohan", "Tandi Wright"], "genres": ["Fantasy", "Horror", "Mystery"]}, {"title": "Spider-Man: Brand New Day", "date": "July 31 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/spidermanbnd26v1.jpg", "infoUrl": "https://www.firstshowing.net/2026/must-watch-first-trailer-for-marvels-spider-man-brand-new-day/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "Peter Parker tries to focus on college and leave Spider-Man behind. But when a new threat endangers his friends, he must break his promise and suit up again, teaming with an unexpected ally to protect those he loves.", "actors": ["Sadie Sink", "Jon Bernthal", "Zendaya"], "trailerUrl": "https://www.youtube.com/watch?v=8TZMtslA3UY", "genres": ["Action", "Adventure", "Fantasy"]}], "August": [{"title": "Once Upon A Time in A Cinema", "date": "August 7 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/onceuponcinemav1.jpg", "infoUrl": "https://www.imdb.com/title/tt29008864/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "A beleaguered cinema owner's worst Friday night becomes his crowning moment of glory when a packed show descends into chaos and unites the community. Told in real-time during the movie playing ('Breathless' starring Richard Gere).", "actors": ["Colin Morgan", "Calam Lynch", "Clara Crichton"], "genres": ["Drama"]}, {"title": "The End of Oak Street [Flowervale Street]", "date": "August 14 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/flowervalestreet26v1.jpg", "infoUrl": "https://www.imdb.com/title/tt27165187/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "", "actors": []}, {"title": "Air Bud Returns", "date": "August 21 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/airbudreturns26v1.jpg", "infoUrl": "https://www.firstshowing.net/2025/watch-search-for-next-air-bud-new-dog/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "A grieving 12-year-old boy finds his dad's old VHS tape and befriends a stray golden retriever in his new town. Together, they chase basketball dreams, rally a team of underdogs, and discover what it means to play with heart.", "actors": ["Tracy Ifeachor", "Tyler Labine", "Edwin Lee Gibson"], "trailerUrl": "https://www.youtube.com/watch?v=Is5BVsu-y-k", "genres": ["Comedy", "Family", "Sport"]}, {"title": "Insidious: The Bleeding World", "date": "August 21 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/insidiousbleedingwv1.jpg", "infoUrl": "https://www.imdb.com/title/tt32393988/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "", "actors": []}, {"title": "Cliffhanger", "date": "August 28 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/cliffhanger26rls1.jpg", "infoUrl": "https://www.imdb.com/title/tt1441251/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "Two mountain rescuers are forced to guide a group of thieves to their missing loot.", "actors": ["Sylvester Stallone", "John Lithgow", "Michael Rooker"], "genres": ["Action", "Adventure", "Thriller"]}, {"title": "Coyote vs. Acme", "date": "August 28 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/CoyotevsAcme26v2.jpg?quality=96", "infoUrl": "https://www.imdb.com/title/tt1756855/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "", "actors": []}, {"title": "The Dog Stars", "date": "August 28 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/thedogstars26v1.jpg", "infoUrl": "https://www.imdb.com/title/tt21285562/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "In a post-apocalyptic world, a virus wipes out humanity. Survivors face roaming scavengers called Reapers. Protagonist Hig, a pilot, survived the flu but lost his wife.", "actors": ["Jacob Elordi", "Margaret Qualley", "Josh Brolin"], "genres": ["Action", "Adventure", "Sci-Fi"]}], "September": [{"title": "Resident Evil", "date": "September 18 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/residentevil26Rls1.jpg", "infoUrl": "https://www.imdb.com/title/tt35538033/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "Follows a hapless courier tasked with delivering a package to a remote hospital. He soon finds himself caught in the middle of an outbreak and must fight through hordes of mutated creatures to survive.", "actors": ["Paul Walter Hauser", "Austin Abrams", "Zach Cherry"], "genres": ["Horror", "Sci-Fi"]}, {"title": "Shaun the Sheep: The Beast of Mossy Bottom", "date": "September 18 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/shaunsheepmossyb2.jpg", "infoUrl": "https://www.firstshowing.net/2026/aardmans-shaun-the-sheep-the-beast-of-mossy-bottom-full-trailer/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "The new adventure sees the residents of Mossy Bottom Farm looking forward to Halloween - until the clumsy Farmer trashes the Flock's beloved pumpkin patch. When Shaun turns mad scientist to fix the problem, things rapidly spiral o...", "actors": [], "trailerUrl": "https://www.youtube.com/watch?v=HOC-juFKWx0", "genres": ["Animation", "Comedy", "Family"]}, {"title": "Avengers: Endgame", "date": "September 25 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters/AvEndgameRlsWkFv6.jpg", "infoUrl": "https://www.firstshowing.net/2019/looking-back-at-21-movies-in-one-more-avengers-endgame-trailer/", "releaseNotes": "Re-Release", "isNationwide": true, "isReRelease": true, "isImax": false, "synopsis": "After the devastating events of Avengers: Infinity War (2018), the universe is in ruins. With the help of remaining allies, the Avengers assemble once more in order to reverse Thanos' actions and restore balance to the universe.", "actors": ["Robert Downey Jr.", "Chris Evans", "Mark Ruffalo"], "trailerUrl": "https://www.youtube.com/watch?v=0jNvJU52LvU", "genres": ["Action", "Adventure", "Sci-Fi"]}], "October": [{"title": "Street Fighter", "date": "October 16 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/streetfighter26v1.jpg", "infoUrl": "https://www.firstshowing.net/2025/must-watch-teaser-for-live-action-street-fighter-movie-out-in-2026/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "Street Fighters Ryu and Ken reunite when Chun-Li recruits them for the World Warrior Tournament. As they face a hidden conspiracy, they must confront each other and their past-or face destruction.", "actors": ["Jason Momoa", "Andrew Koji", "Rayna Vallandingham"], "trailerUrl": "https://www.youtube.com/watch?v=-xGO9jBIt-I", "genres": ["Action", "Drama"]}, {"title": "Wildwood", "date": "October 23 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/wildwood26rlsv1.jpg", "infoUrl": "https://www.firstshowing.net/2025/eagle-making-of-featurette-for-laikas-wildwood-magical-adventure/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "\"Known throughout Wildwood as The General. She embodies power & unshakeable grace.\" Laika revealed a fascinating 3-minute making of featurette for their next stop-motion animated movie called Wildwood \u2013 now set for release sometime in 2026. We featured the very first teaser for this back in 2024 \u2013 they've been developing it for years and it's only now finishing up. The character of Prue was revealed in the first look \u2013 Prue McKeel (Peyton Elizabeth Lee) and her friend Curtis are drawn into a hidden, magical forest near Portland after Prue's baby brother Mac is kidnapped by crows, led by a mysterious woman. The voice cast includes Jacob Tremblay as Curtis, Carey Mulligan, Awkwafina, Mahershala Ali, Jake Johnson, Charlie Day, Amandla Stenberg, Tom Waits, Jemaine Clement, & Richard E. Grant. This promo focuses on their famous stop-motion studio (based in Portland) figure out how to create the magical Golden Eagle character. They built 2 extraordinary puppets used in filming. \"Meet The General, voiced by Angela Bassett, a fierce warrior and leader of the skies. Behind the scenes, the brilliant artists at Laika Studios are hand-crafting a character that soars beyond the screen through breathtaking stop-motion animation.\" Can't wait to see more. I love watching videos of stop-motion animation craft, always astonishing what they make.", "actors": ["Luca Apple", "Brian Beckmann", "Cherie Chetyrbok"], "trailerUrl": "https://www.youtube.com/watch?v=3HQ-HrwIgOc", "genres": ["Short", "Drama"]}], "November": [{"title": "V for Vendetta", "date": "November 5 (Thursday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/vforvendetta26v1.jpg", "infoUrl": "https://www.firstshowing.net/2025/new-trailer-for-v-for-vendetta-20th-anniversary-screenings-in-2026/", "releaseNotes": "Re-Release", "isNationwide": true, "isReRelease": true, "isImax": false, "synopsis": "In a future British dystopian society, a shadowy freedom fighter, known only by the alias of \"V\", plots to overthrow the tyrannical government - with the help of a young woman.", "actors": ["Hugo Weaving", "Natalie Portman", "Rupert Graves"], "trailerUrl": "https://www.youtube.com/watch?v=3ge0navn9E0", "genres": ["Action", "Drama", "Sci-Fi"]}, {"title": "Archangel", "date": "November 6 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/archangel26v1.jpg", "infoUrl": "https://www.imdb.com/title/tt38686316/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "A weapon systems engineer and former Green Beret protects his Wyoming neighbors against a ruthless corporation threatening their rural community.", "actors": ["Alexej Manvelov", "Olivia Thirlby", "Jim Caviezel"], "genres": ["Action", "Drama"]}, {"title": "Dr. Seuss' The Cat in the Hat", "date": "November 6 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/thecatinthehat26v1.jpg", "infoUrl": "https://www.firstshowing.net/2025/funny-trailer-for-animated-the-cat-in-the-hat-movie-with-bill-hader/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "\"Cat in the Hat - you have gone too far!\" \"Did you say toot fart?\" Warner Bros has revealed the first official trailer for their new animated The Cat in the Hat movie, based on the beloved Dr. Seuss children's book of the same name. Warner Bros Animation presented an all-new animated version of this imaginative story. A clever cat brings chaos and mischief to a pair of siblings struggling with their move to a new town. In the film, our hero The Cat takes on his toughest assignment yet for the I.I.I.I. (the Institute for the Institution of Imagination and Inspiration, LLC): to cheer Gabby & Sebastian, a pair of siblings struggling with their move to a new town. Known for taking things too far, it could be this agent of chaos's last chance... or he'll lose his magical hat! With the voices of Bill Hader as The Cat, Xochitl Gomez, Matt Berry, Quinta Brunson, and Paula Pell; along with Tiago Martinez, Giancarlo Esposito, America Ferrera, Bowen Yang, and Tituss Burgess. Dr. Seuss' The Cat in the Hat book was adapted once before into a live-action movie in 2003, with Mike Myers as The Cat (in make-up). Thankfully this animated tale looks much better. Enjoy.", "actors": ["Xochitl Gomez", "Matt Berry", "Quinta Brunson", "Paula Pell"], "trailerUrl": "https://www.youtube.com/watch?v=jz8pLlPhSeY", "genres": ["Animation", "Short"]}, {"title": "Godzilla Minus Zero", "date": "November 6 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/godzillaminuszero1.jpg", "infoUrl": "https://www.firstshowing.net/2023/glorious-final-trailer-for-japans-godzilla-minus-one/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "\"I don't want to see Tokyo in flames again!\" Japan's Toho has revealed one final official trailer (#4 in total) for Godzilla Minus One (or Godzilla -1.0) to celebrate the official release worldwide TODAY in theaters. Go see it! Word on the street is it's one of the best movies of the year, not even just one of the best Godzilla movies, a must watch on the big screen. Prolific Japanese filmmaker Takashi Yamazaki (Lupin III: The First, Stand by Me Doraemon series) is directing. Made under the working title Blockbuster Monster Movie (\u8d85\u5927\u4f5c\u602a\u7363\u6620\u753b), co-produced by Robot Comms and Toho Studios. On December 1st, a new reign begins. Post war Japan is at its lowest point when a new crisis emerges in the form of a giant monster, baptized in the horrific power of the atomic bomb. This epic action sci-fi movie stars Ryunosuke Kamiki, Minami Hamabe, Yuki Yamada, Munetaka Aoki, Hidetaka Yoshioka, Sakura Ando, Kuranosuke Sasaki. It looks like they saved the best for last, this just my be the most exciting trailer. I can say this makes me want to go buy my ticket right now and watch it tonight. Hail to the King of Monsters! Gojira is back, baby.", "actors": [], "trailerUrl": "https://www.youtube.com/watch?v=OPIKfDGmNaM", "genres": ["Action", "Adventure", "Drama"]}, {"title": "Wild Horse Nine", "date": "November 6 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/wildhorse9rls1.jpg", "infoUrl": "https://www.firstshowing.net/2026/funny-trailer-for-mcdonaghs-wild-horse-9-with-malkovich-rockwell/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "CIA agents Chris and Lee face a trust-testing mission from Santiago to Easter Island during 1973 Chile.", "actors": ["Sam Rockwell", "Parker Posey", "Steve Buscemi"], "trailerUrl": "https://www.youtube.com/watch?v=Haw_sznA5aQ", "genres": ["Crime", "Drama", "Thriller"]}, {"title": "The Hunger Games: Sunrise on the Reaping", "date": "November 20 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/sunriseonthereapingv1.jpg", "infoUrl": "https://www.firstshowing.net/2025/first-teaser-for-the-hunger-games-sunrise-on-the-reaping-sequel/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "Explores Panem 24 years before Katniss' saga, starting on the morning of the reaping for the 50th Hunger Games, where a young Haymitch Abernathy participates.", "actors": ["Joseph Zada", "Elle Fanning", "Jesse Plemons"], "genres": ["Action", "Adventure", "Fantasy"], "mainstreamScore": 98, "trailerUrl": "https://www.youtube.com/watch?v=dKSsF9Dtjtg"}], "December": [{"title": "Violent Night 2", "date": "December 4 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/ViolentNight2Rls1.jpg", "infoUrl": "https://www.imdb.com/title/tt32432428/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "", "actors": ["David Harbour"], "genres": ["Action", "Comedy"]}, {"title": "Dune: Part Three", "date": "December 18 (Friday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/dune26part3v1.jpg", "infoUrl": "https://www.firstshowing.net/2026/mauddib-returns-denis-villeneuves-dune-part-three-teaser-trailer/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "It follows Muad'dib, heir to unimaginable power, as he brings to fruition the ancient scheme to create a superbeing ruler among men, not in the heavens.", "actors": ["Florence Pugh", "Jason Momoa", "Robert Pattinson"], "trailerUrl": "https://www.youtube.com/watch?v=3_9vCamtuPY", "genres": ["Action", "Adventure", "Drama"]}, {"title": "The Angry Birds Movie 3", "date": "December 23 (Wednesday)", "poster": "https://media2.firstshowing.net/firstshowing/img/posters2/AngryBirds327v1.jpg", "infoUrl": "https://www.imdb.com/title/tt32557122/", "releaseNotes": "", "isNationwide": true, "isReRelease": false, "isImax": false, "synopsis": "Join Red and Chuck for more new, fun and electrifying adventures.", "actors": ["Emma Myers", "Danny McBride", "Lily James"], "genres": ["Animation", "Action", "Adventure"]}]}};
+    </script>
+
+    <script>
+const MONTH_ORDER = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December"
+];
+
+const state = {
+  selected: new Set(),
+  expandAll: false
+};
+
+function getConfig() {
+  return window.APP_CONFIG || {};
+}
+
+function movieId(month, title) {
+  return `${month}__${title}`.toLowerCase().replace(/[^a-z0-9_]+/g, "-");
+}
+
+function updateSelectedCount() {
+  const selectedCount = document.getElementById("selectedCount");
+  selectedCount.textContent = `Movies Selected: ${state.selected.size}`;
+}
+
+function guessGenres(title = "") {
+  const t = title.toLowerCase();
+  const found = new Set();
+  const rules = [
+    [/avatar|star wars|dune|galaxy|planet|space|future|alien|tron/, "Sci-Fi"],
+    [/toy story|animation|animated|dragon|shrek|pixar/, "Animation"],
+    [/love|romance|valentine|heart|wedding|honeymoon/, "Romance"],
+    [/horror|silent hill|dracula|strangers|bone temple|28 years later|whistle/, "Horror"],
+    [/mission|war|battle|killer|crime|chase/, "Thriller"],
+    [/marvel|superman|batman|spider|avengers|hero/, "Action"],
+    [/christmas|family|kids|dog|wonderdog/, "Family"],
+    [/comedy|funny|brooks|mockumentary/, "Comedy"],
+    [/documentary|doc/, "Documentary"]
+  ];
+
+  for (const [regex, label] of rules) {
+    if (regex.test(t)) found.add(label);
+    if (found.size >= 2) break;
+  }
+
+  if (!found.size) found.add("Drama");
+  return [...found];
+}
+
+function getGenres(movie) {
+  if (movie.genres?.length) return movie.genres;
+  return guessGenres(movie.title);
+}
+
+function getMainstreamScore(movie = {}) {
+  const explicit = Number(movie.mainstreamScore || 0);
+  if (explicit > 0) return explicit;
+  const title = (movie.title || "").toLowerCase();
+  const franchiseBoost =
+    /avatar|hunger games|toy story|wicked|marvel|dc|star wars|mission impossible|shrek|zootopia|minions|superman|batman/.test(
+      title
+    )
+      ? 40
+      : 0;
+  return franchiseBoost + (movie.isImax ? 5 : 0);
+}
+
+function parseDateKey(dateText = "") {
+  const match = dateText.match(/(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2})/i);
+  if (!match) return 999;
+  return Number(match[2]);
+}
+
+function sortMoviesForMonth(movies = []) {
+  return [...movies].sort((a, b) => {
+    const scoreDiff = getMainstreamScore(b) - getMainstreamScore(a);
+    if (scoreDiff !== 0) return scoreDiff;
+    const dayDiff = parseDateKey(a.date) - parseDateKey(b.date);
+    if (dayDiff !== 0) return dayDiff;
+    return a.title.localeCompare(b.title);
+  });
+}
+
+function createTag(text, type = "genre") {
+  const tag = document.createElement("span");
+  tag.className = `tag ${type === "imax" ? "tag-imax" : "tag-genre"}`;
+  tag.textContent = text;
+  return tag;
+}
+
+function createMovieDetails(month, movie) {
+  const id = movieId(month, movie.title);
+  const card = document.createElement("article");
+  card.className = "movie-item";
+
+  const header = document.createElement("div");
+  header.className = "movie-header";
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  checkbox.id = id;
+  checkbox.name = "movie";
+  checkbox.value = `${movie.title} (${month})`;
+  checkbox.checked = state.selected.has(checkbox.value);
+  if (checkbox.checked) card.classList.add("is-selected");
+  checkbox.addEventListener("click", (event) => event.stopPropagation());
+  checkbox.addEventListener("change", () => {
+    if (checkbox.checked) {
+      state.selected.add(checkbox.value);
+      card.classList.add("is-selected");
+    } else {
+      state.selected.delete(checkbox.value);
+      card.classList.remove("is-selected");
+    }
+    updateSelectedCount();
+  });
+
+  const textWrap = document.createElement("div");
+  textWrap.className = "movie-main";
+  const title = document.createElement("div");
+  title.className = "movie-title";
+  title.textContent = movie.title;
+
+  const metaRow = document.createElement("div");
+  metaRow.className = "movie-meta";
+
+  const date = document.createElement("span");
+  date.className = "movie-date";
+  date.textContent = (movie.date || month).replace(/\s*\([^)]+\)\s*$/, "");
+
+  const tags = document.createElement("div");
+  tags.className = "movie-tags";
+  getGenres(movie).forEach((genre) => tags.append(createTag(genre, "genre")));
+  if (movie.isImax) tags.append(createTag("IMAX", "imax"));
+  if (movie.isReRelease) tags.append(createTag("Re-Release", "genre"));
+
+  metaRow.append(date, tags);
+  textWrap.append(title, metaRow);
+  header.append(checkbox, textWrap);
+
+  const content = document.createElement("div");
+  content.className = "movie-content";
+
+  const poster = document.createElement("img");
+  poster.alt = `${movie.title} poster`;
+  poster.loading = "lazy";
+  poster.src = movie.poster || "";
+  if (!movie.poster) poster.style.visibility = "hidden";
+
+  const info = document.createElement("div");
+  info.className = "movie-details";
+
+  const synopsis = document.createElement("p");
+  synopsis.textContent = movie.synopsis || "Synopsis coming soon.";
+
+  const actors = document.createElement("p");
+  actors.textContent = movie.actors?.length ? `Actors: ${movie.actors.join(", ")}` : "Actors: TBD";
+
+  const link = document.createElement("a");
+  link.href = movie.trailerUrl || movie.infoUrl || "#";
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = "Open movie trailer";
+  if (!movie.trailerUrl && !movie.infoUrl) link.style.display = "none";
+
+  info.append(synopsis, actors, link);
+  content.append(poster, info);
+  card.append(header, content);
+  return card;
+}
+
+function renderMovies(payload) {
+  const container = document.getElementById("movieContainer");
+  container.innerHTML = "";
+
+  for (const month of MONTH_ORDER) {
+    const monthMovies = payload.months?.[month] || [];
+    const movies = sortMoviesForMonth(monthMovies);
+    if (!movies.length) continue;
+
+    const monthCard = document.createElement("details");
+    monthCard.className = "month-card month-group";
+    monthCard.open = false;
+
+    const monthHeader = document.createElement("summary");
+    monthHeader.className = "month-header";
+    const monthName = document.createElement("strong");
+    monthName.className = "month-name";
+    monthName.textContent = month;
+    const monthCount = document.createElement("span");
+    monthCount.className = "month-count";
+    monthCount.textContent = `${movies.length} films`;
+    const monthChevron = document.createElement("span");
+    monthChevron.className = "month-chevron";
+    monthChevron.textContent = "⌄";
+    monthHeader.append(monthName, monthCount, monthChevron);
+    monthCard.append(monthHeader);
+
+    const monthBody = document.createElement("div");
+    monthBody.className = "month-body";
+    movies.forEach((movie) => {
+      monthBody.append(createMovieDetails(month, movie));
+    });
+    monthCard.append(monthBody);
+
+    container.append(monthCard);
+  }
+}
+
+function setupExpandButton() {
+  const btn = document.getElementById("expandAllBtn");
+  btn.addEventListener("click", () => {
+    state.expandAll = !state.expandAll;
+    document.querySelectorAll("details.month-group").forEach((details) => {
+      details.open = state.expandAll;
+    });
+    btn.textContent = state.expandAll ? "Collapse all" : "Expand all";
+  });
+}
+
+function selectedMoviesAsText() {
+  return [...state.selected].sort().map((item) => `- ${item}`).join("\n");
+}
+
+function openMailtoFallback(fromName, message, selectedText) {
+  const config = getConfig();
+  const to = config.TO_EMAIL || "";
+  const subject = encodeURIComponent("2026 Movies You Want to Watch");
+  const body = encodeURIComponent(
+    `From: ${fromName || "Movie Survey"}\n\nNote: ${message || "No note"}\n\nSelected Movies:\n${selectedText}`
+  );
+  window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
+}
+
+async function submitSelections(event) {
+  event.preventDefault();
+  const status = document.getElementById("status");
+  const submitBtn = document.getElementById("submitBtn");
+  const config = getConfig();
+  const fromName = document.getElementById("fromName")?.value?.trim() || "";
+  const message = document.getElementById("message")?.value?.trim() || "";
+  const selectedText = selectedMoviesAsText();
+
+  if (!state.selected.size) {
+    status.textContent = "Pick at least one movie first.";
+    return;
+  }
+
+  if (!config.EMAILJS_PUBLIC_KEY || !config.EMAILJS_SERVICE_ID || !config.EMAILJS_TEMPLATE_ID) {
+    status.textContent = "EmailJS is not configured yet (check config.js).";
+    return;
+  }
+
+  submitBtn.disabled = true;
+  status.textContent = "Sending...";
+
+  try {
+    window.emailjs.init({ publicKey: config.EMAILJS_PUBLIC_KEY });
+    await window.emailjs.send(config.EMAILJS_SERVICE_ID, config.EMAILJS_TEMPLATE_ID, {
+      from_name: fromName || "Movie Survey",
+      to_email: config.TO_EMAIL || "",
+      message: message || "No note",
+      selected_movies: selectedText,
+      selected_count: state.selected.size
+    });
+    status.textContent = "Sent successfully.";
+    event.target.reset();
+    state.selected.clear();
+    updateSelectedCount();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } catch (error) {
+    console.error(error);
+    status.textContent = "EmailJS failed. Opening Mail app as backup...";
+    openMailtoFallback(fromName, message, selectedText);
+  } finally {
+    submitBtn.disabled = false;
+  }
+}
+
+async function boot() {
+  const status = document.getElementById("status");
+  try {
+    const payload = window.MOVIE_DATA
+      ? window.MOVIE_DATA
+      : await fetch("./data/movies-2026.json").then((response) => {
+          if (!response.ok) throw new Error(`Could not load movie list: ${response.status}`);
+          return response.json();
+        });
+    renderMovies(payload);
+    updateSelectedCount();
+    setupExpandButton();
+    document.getElementById("movieForm").addEventListener("submit", submitSelections);
+  } catch (error) {
+    console.error(error);
+    status.textContent = "Could not load movies. Run npm run fetch:movies first.";
+  }
+}
+
+boot();
+
+    </script>
+  </body>
+</html>

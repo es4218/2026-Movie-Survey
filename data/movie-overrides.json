@@ -1,0 +1,34 @@
+{
+  "28 years later: the bone temple": {
+    "genres": ["Horror", "Thriller"],
+    "mainstreamScore": 78
+  },
+  "the hunger games: sunrise on the reaping": {
+    "genres": ["Sci-Fi", "Adventure"],
+    "mainstreamScore": 98
+  },
+  "avatar 3": {
+    "genres": ["Sci-Fi", "Adventure"],
+    "mainstreamScore": 99
+  },
+  "wicked: for good": {
+    "genres": ["Musical", "Fantasy"],
+    "mainstreamScore": 96
+  },
+  "toy story 5": {
+    "genres": ["Family", "Animation"],
+    "mainstreamScore": 97
+  },
+  "avengers: doomsday": {
+    "genres": ["Action", "Sci-Fi"],
+    "mainstreamScore": 99
+  },
+  "superman": {
+    "genres": ["Action", "Adventure"],
+    "mainstreamScore": 95
+  },
+  "zootopia 2": {
+    "genres": ["Family", "Animation"],
+    "mainstreamScore": 95
+  }
+}
